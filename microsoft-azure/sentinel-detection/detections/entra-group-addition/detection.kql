@@ -1,0 +1,5 @@
+AuditLogs
+| where OperationName == "Add member to group"
+| where Result =~ "success"
+| project TimeGenerated, OperationName, Result,
+          LoggedByService, InitiatedBy, TargetResources
