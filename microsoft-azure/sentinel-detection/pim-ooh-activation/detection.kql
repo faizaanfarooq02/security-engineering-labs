@@ -1,0 +1,24 @@
+let HighPrivilegeRoles = dynamic([
+    "Global Administrator",
+    "Privileged Role Administrator",
+    "Security Administrator",
+    "Exchange Administrator",
+    "SharePoint Administrator",
+    "User Administrator",
+    "Conditional Access Administrator",
+    "Authentication Administrator",
+    "Billing Administrator",
+    "Helpdesk Administrator"
+]);
+AuditLogs
+| where TimeGenerated > ago(1d)
+| extend LocalTime = datetime_utc_to_local(TimeGenerated, "Europe/London")
+| where datetime_part("Hour", LocalTime) >= 17
+    or datetime_part("Hour", LocalTime) < 6
+| extend RoleName = tostring(TargetResources[0].displayName)
+| where RoleName in (HighPrivilegeRoles)
+| where OperationName contains "Add member to role completed (PIM activation)"
+| extend UserUPN = tostring(InitiatedBy.user.userPrincipalName)
+| extend UserIP = tostring(InitiatedBy.user.ipAddress)
+| project TimeGenerated, UserUPN, UserIP, RoleName, OperationName, Result
+| order by TimeGenerated desc
